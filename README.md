@@ -52,5 +52,3 @@ Currently under development - Week 1.
 ## License
 
 This project is licensed under the MIT License.
-# sis-project
-System Programming Term Project - Student Information System with Docker Containers
