@@ -1,0 +1,8 @@
+.git
+.env
+.env.*
+build/
+cmake-build-*/
+logs/
+*.log
+.DS_Store
