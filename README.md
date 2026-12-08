@@ -47,8 +47,29 @@ Information System using PostgreSQL and Docker containers.
 
 ## Project Status
 
-Currently under development - Week 1.
+Currently under development - Week 2.
 
 ## License
 
 This project is licensed under the MIT License.
+
+## Docker Hub
+
+- Repository: https://hub.docker.com/r/huseyinerennayir/sis-project-app
+- Current version: v0.2.0
+- Supported platforms: linux/amd64 and linux/arm64
+
+### Pull the application image
+
+docker pull huseyinerennayir/sis-project-app:v0.2.0
+
+### Docker Management Scripts
+
+- start.sh: Start the system.
+- stop.sh: Stop the system while preserving database data.
+- status.sh: Display Docker resource status.
+- db-setup.sh: Configure database infrastructure.
+- wait-for-db.sh: Check PostgreSQL readiness.
+
+Docker orchestration is implemented. C++ database connectivity
+and CRUD operations are planned for Week 3.
