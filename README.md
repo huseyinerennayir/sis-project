@@ -1,75 +1,127 @@
 # Student Information System (SIS)
 
+System Programming Individual Term Project
+
 ## Project Overview
 
-This project is an individual term project for the
-System Programming course at Fenerbahce University.
+A C++17 command-line Student Information System
+using PostgreSQL, libpqxx, Docker and Bash scripting.
 
-The aim is to develop a C++ command-line Student
-Information System using PostgreSQL and Docker containers.
+## Features
+
+- Add, list, update and delete student records.
+- Input validation and parameterized SQL queries.
+- Database transactions and rollback.
+- Persistent database storage.
+- Error handling and persistent logging.
+- Automated unit, integration and CLI tests.
+- GitHub Actions continuous integration.
 
 ## Technologies
 
-- C++
-- Ubuntu 24.04 LTS
+- C++17
 - PostgreSQL
 - libpqxx
+- Ubuntu 24.04
 - Docker
-- Bash Scripting
-- CMake
+- Bash
+- CMake and CTest
 - Git and GitHub
 - GitHub Actions
 - ShellCheck
 
-## Planned Features
+## System Architecture
 
-- Add student records
-- List student records
-- Update student information
-- Delete student records
-- Database transaction management
-- Input validation
-- Error handling and logging
-- Unit and integration testing
+The application consists of two Docker containers:
 
-## Project Structure
+- sis-app: C++ command-line application.
+- sis-db: Official PostgreSQL database.
 
-- src/ : C++ source files
-- include/ : Header files
-- scripts/ : Bash orchestration scripts
-- tests/ : Unit and integration tests
+Both containers communicate through the private
+sis-network bridge network.
 
-## Development Schedule
+Database records are stored in the sis-db-data
+named volume.
 
-- Week 1: Project setup and planning
-- Week 2: Docker and Bash orchestration
-- Week 3: Application development, testing and documentation
+Docker Compose is not used.
 
-## Project Status
+## Getting Started
 
-Currently under development - Week 2.
+See [INSTALL.md](INSTALL.md) for installation instructions
+and [MANUAL.md](MANUAL.md) for usage examples.
 
-## License
+## Management Scripts
 
-This project is licensed under the MIT License.
+| Script | Purpose |
+|---|---|
+| start.sh | Prepare infrastructure, build and run the application |
+| stop.sh | Stop the system while preserving database data |
+| status.sh | Display Docker resource status |
+| reset.sh | Remove resources and database data after confirmation |
+| push.sh | Build and publish the Docker image |
+| db-setup.sh | Prepare database infrastructure |
+| wait-for-db.sh | Check PostgreSQL readiness |
+
+## Basic Usage
+
+```sh
+./scripts/start.sh list
+./scripts/status.sh
+./scripts/stop.sh
+```
+
+## Testing
+
+- 10 unit tests
+- 10 PostgreSQL integration tests
+- 12 CLI test scenarios
+- Logging and privacy checks
+- System lifecycle and persistence tests
+- ShellCheck verification
+
+All 32 automated test scenarios passed during
+development and GitHub Actions verification.
+
+## Continuous Integration
+
+GitHub Actions automatically builds and tests
+the application on Ubuntu 24.04.
+
+https://github.com/huseyinerennayir/sis-project/actions
 
 ## Docker Hub
 
-- Repository: https://hub.docker.com/r/huseyinerennayir/sis-project-app
-- Current version: v0.2.0
-- Supported platforms: linux/amd64 and linux/arm64
+https://hub.docker.com/r/huseyinerennayir/sis-project-app
 
-### Pull the application image
+Verified development image: v0.4.0-issue21-test
 
-docker pull huseyinerennayir/sis-project-app:v0.2.0
+Supported platforms:
+- linux/amd64
+- linux/arm64
 
-### Docker Management Scripts
+Final release target: v1.0 and latest.
 
-- start.sh: Start the system.
-- stop.sh: Stop the system while preserving database data.
-- status.sh: Display Docker resource status.
-- db-setup.sh: Configure database infrastructure.
-- wait-for-db.sh: Check PostgreSQL readiness.
+## Project Structure
 
-Docker orchestration is implemented. C++ database connectivity
-and CRUD operations are planned for Week 3.
+- src/: C++ implementation
+- include/: Header files
+- scripts/: Bash orchestration
+- tests/: Automated tests
+- .github/workflows/: CI configuration
+
+## Project Management
+
+- main: Stable releases
+- develop: Development integration
+- feature/*: Individual development tasks
+
+Issues, milestones, pull requests, self-reviews,
+GitHub Projects and Wiki are used to track progress.
+
+## License
+
+See the LICENSE file.
+
+## References and Development Assistance
+
+See [REFERENCES.md](REFERENCES.md).
