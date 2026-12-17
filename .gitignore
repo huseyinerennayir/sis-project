@@ -1,3 +1,22 @@
+# Project build files
+build/
+cmake-build-*/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Application logs
+logs/
+*.log
+
+# macOS system files
+.DS_Store
+
+# IDE settings
+.vscode/
+.idea/
 # Prerequisites
 *.d
 
