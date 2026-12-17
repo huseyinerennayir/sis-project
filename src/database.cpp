@@ -100,3 +100,83 @@ std::vector<Student> listStudents(
 
     return students;
 }
+
+bool updateStudent(
+    pqxx::connection& connection,
+    const std::string& id,
+    const std::map<std::string, std::string>& fields) {
+
+    validateStudentId(id);
+
+    if (fields.empty()) {
+        throw std::invalid_argument("No fields to update.");
+    }
+
+    pqxx::work transaction(connection);
+
+    auto result = transaction.exec_params(
+        "SELECT id, name, surname, department, email "
+        "FROM students WHERE id = $1 FOR UPDATE",
+        id
+    );
+
+    if (result.empty()) {
+        return false;
+    }
+
+    Student student{
+        result[0]["id"].as<std::string>(),
+        result[0]["name"].as<std::string>(),
+        result[0]["surname"].as<std::string>(),
+        result[0]["department"].as<std::string>(),
+        result[0]["email"].as<std::string>()
+    };
+
+    for (const auto& field : fields) {
+        if (field.first == "--name") {
+            student.name = field.second;
+        } else if (field.first == "--surname") {
+            student.surname = field.second;
+        } else if (field.first == "--dept") {
+            student.department = field.second;
+        } else if (field.first == "--email") {
+            student.email = field.second;
+        } else {
+            throw std::invalid_argument("Unknown update option.");
+        }
+    }
+
+    validateStudent(student);
+
+    transaction.exec_params(
+        "UPDATE students SET name = $1, surname = $2, "
+        "department = $3, email = $4 WHERE id = $5",
+        student.name,
+        student.surname,
+        student.department,
+        student.email,
+        id
+    );
+
+    transaction.commit();
+    return true;
+}
+
+bool deleteStudent(
+    pqxx::connection& connection,
+    const std::string& id) {
+
+    validateStudentId(id);
+
+    pqxx::work transaction(connection);
+
+    auto result = transaction.exec_params(
+        "DELETE FROM students WHERE id = $1 RETURNING id",
+        id
+    );
+
+    bool deleted = !result.empty();
+
+    transaction.commit();
+    return deleted;
+}

@@ -66,7 +66,7 @@ echo "Building SIS application image..."
 docker build -t sis-project-app:dev "$PROJECT_DIR"
 
 echo "Starting Student Information System..."
-docker run --rm \
+ docker run --rm -i \
     --name sis-app \
     --network sis-network \
     --env-file "$PROJECT_DIR/.env" \
