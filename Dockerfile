@@ -15,4 +15,4 @@ COPY include/ include/
 RUN cmake -S . -B build \
     && cmake --build build
 
-CMD ["./build/sis"]
+ENTRYPOINT ["./build/sis"]

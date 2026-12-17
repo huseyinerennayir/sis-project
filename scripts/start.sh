@@ -70,4 +70,4 @@ docker run --rm \
     --name sis-app \
     --network sis-network \
     --env-file "$PROJECT_DIR/.env" \
-    sis-project-app:dev
+    sis-project-app:dev "$@"
