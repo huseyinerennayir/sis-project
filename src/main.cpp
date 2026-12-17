@@ -3,20 +3,22 @@
 #include <map>
 #include <stdexcept>
 #include "database.hpp"
+#include "validation.hpp"
 
 void printUsage() {
     std::cout << "Usage:\n"
-              << "  sis add --id ID --name NAME "
-              << "--surname SURNAME --dept DEPARTMENT "
-              << "--email EMAIL\n"
-              << "  sis list\n";
+              << "  sis add --id ID --name NAME --surname SURNAME "
+              << "--dept DEPARTMENT --email EMAIL\n"
+              << "  sis list\n"
+              << "  sis update --id ID [fields to update]\n"
+              << "  sis delete --id ID\n";
 }
 
-Student parseStudent(int argc, char* argv[]) {
-    if (argc != 12) {
-        throw std::invalid_argument(
-            "Five student fields are required."
-        );
+std::map<std::string, std::string> parseFields(
+    int argc, char* argv[]) {
+
+    if ((argc - 2) % 2 != 0) {
+        throw std::invalid_argument("Missing argument value.");
     }
 
     std::map<std::string, std::string> fields;
@@ -35,23 +37,63 @@ Student parseStudent(int argc, char* argv[]) {
         }
     }
 
-    return {
-        fields.at("--id"),
-        fields.at("--name"),
-        fields.at("--surname"),
-        fields.at("--dept"),
-        fields.at("--email")
-    };
+    return fields;
 }
 
 int main(int argc, char* argv[]) {
     try {
         std::string command = argc > 1 ? argv[1] : "";
-
+        std::map<std::string, std::string> fields;
         Student student;
+        std::string id;
 
         if (command == "add") {
-            student = parseStudent(argc, argv);
+            if (argc != 12) {
+                throw std::invalid_argument(
+                    "Five student fields are required.");
+            }
+
+            fields = parseFields(argc, argv);
+
+            student = {
+                fields.at("--id"),
+                fields.at("--name"),
+                fields.at("--surname"),
+                fields.at("--dept"),
+                fields.at("--email")
+            };
+
+        } else if (command == "update") {
+            fields = parseFields(argc, argv);
+
+            if (fields.count("--id") == 0 || fields.size() < 2) {
+                throw std::invalid_argument(
+                    "Student ID and update fields are required.");
+            }
+
+            id = fields.at("--id");
+            validateStudentId(id);
+            fields.erase("--id");
+
+        } else if (command == "delete") {
+            if (argc != 4 || std::string(argv[2]) != "--id") {
+                throw std::invalid_argument("Student ID is required.");
+            }
+
+            id = argv[3];
+            validateStudentId(id);
+
+            std::cout << "Delete student " << id
+                      << "? (yes/no): ";
+
+            std::string confirmation;
+
+            if (!std::getline(std::cin, confirmation) ||
+                confirmation != "yes") {
+                std::cout << "Deletion cancelled.\n";
+                return 0;
+            }
+
         } else if (argc != 1 &&
                    !(command == "list" && argc == 2)) {
             throw std::invalid_argument("Invalid command.");
@@ -63,6 +105,7 @@ int main(int argc, char* argv[]) {
         if (command == "add") {
             addStudent(connection, student);
             std::cout << "Student added successfully.\n";
+
         } else if (command == "list") {
             auto students = listStudents(connection);
 
@@ -77,6 +120,23 @@ int main(int argc, char* argv[]) {
                           << s.department << " | "
                           << s.email << '\n';
             }
+
+        } else if (command == "update") {
+            if (!updateStudent(connection, id, fields)) {
+                std::cerr << "Student not found.\n";
+                return 1;
+            }
+
+            std::cout << "Student updated successfully.\n";
+
+        } else if (command == "delete") {
+            if (!deleteStudent(connection, id)) {
+                std::cerr << "Student not found.\n";
+                return 1;
+            }
+
+            std::cout << "Student deleted successfully.\n";
+
         } else {
             std::cout << "Database connection successful.\n";
             std::cout << "Student table is ready.\n";

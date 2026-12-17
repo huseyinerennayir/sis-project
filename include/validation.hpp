@@ -4,5 +4,5 @@
 #include "student.hpp"
 
 void validateStudent(const Student& student);
-
+void validateStudentId(const std::string& id);
 #endif
