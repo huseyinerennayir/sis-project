@@ -8,6 +8,7 @@ docker info > /dev/null
 had_network=false
 had_db=false
 db_was_running=false
+phase="startup"
 
 if docker network inspect sis-network > /dev/null 2>&1; then
     had_network=true
@@ -27,7 +28,13 @@ cleanup() {
     local exit_code=$?
 
     if [ "$exit_code" -ne 0 ]; then
-        echo "Startup failed. Cleaning up..." >&2
+
+        if [ "$phase" = "startup" ]; then
+            echo "Startup failed. Cleaning up..." >&2
+        else
+            echo "Application execution failed (exit code: $exit_code)." >&2
+            echo "Cleaning up temporary resources..." >&2
+        fi
 
         if docker container inspect sis-app > /dev/null 2>&1; then
             docker rm -f sis-app || echo "Application cleanup failed." >&2
@@ -65,9 +72,15 @@ trap 'exit 143' TERM
 echo "Building SIS application image..."
 docker build -t sis-project-app:dev "$PROJECT_DIR"
 
+mkdir -p "$PROJECT_DIR/logs"
+
 echo "Starting Student Information System..."
- docker run --rm -i \
+
+phase="application"
+
+docker run --rm -i \
     --name sis-app \
     --network sis-network \
     --env-file "$PROJECT_DIR/.env" \
+    -v "$PROJECT_DIR/logs:/app/logs" \
     sis-project-app:dev "$@"

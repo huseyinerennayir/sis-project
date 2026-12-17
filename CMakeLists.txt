@@ -12,6 +12,7 @@ add_executable(sis
     src/main.cpp
     src/database.cpp
     src/validation.cpp
+    src/logger.cpp
 )
 
 target_include_directories(sis PRIVATE include)
