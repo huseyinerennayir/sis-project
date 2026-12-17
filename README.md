@@ -99,7 +99,16 @@ Supported platforms:
 - linux/amd64
 - linux/arm64
 
-Final release target: v1.0 and latest.
+## Release v1.0
+
+Final release tags: v1.0 and latest.
+
+The release includes all CRUD operations,
+persistent logging, database transactions,
+32 automated test scenarios and Ubuntu CI verification.
+
+See [DEMO.md](DEMO.md) for the demonstration steps.
+See [Q_AND_A.md](Q_AND_A.md) for technical explanations.
 
 ## Project Structure
 
