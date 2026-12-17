@@ -13,13 +13,4 @@
 - C++ Reference: https://en.cppreference.com/
 
 ## Development Assistance
-
-OpenAI ChatGPT was used for technical explanations,
-implementation suggestions, code generation,
-debugging, testing guidance and documentation drafts.
-
-Development commands, tests and GitHub operations
-were performed by the student.
-
-Test results are documented through GitHub Actions,
-Issues, pull requests and project records.
+  ChatGPT was used for technical guidance and coding assistance.
