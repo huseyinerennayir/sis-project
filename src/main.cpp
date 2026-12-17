@@ -4,6 +4,7 @@
 #include <stdexcept>
 #include "database.hpp"
 #include "validation.hpp"
+#include "logger.hpp"
 
 void printUsage() {
     std::cout << "Usage:\n"
@@ -42,6 +43,8 @@ std::map<std::string, std::string> parseFields(
 
 int main(int argc, char* argv[]) {
     try {
+        logEvent("INFO", "Application started.");
+
         std::string command = argc > 1 ? argv[1] : "";
         std::map<std::string, std::string> fields;
         Student student;
@@ -77,7 +80,8 @@ int main(int argc, char* argv[]) {
 
         } else if (command == "delete") {
             if (argc != 4 || std::string(argv[2]) != "--id") {
-                throw std::invalid_argument("Student ID is required.");
+                throw std::invalid_argument(
+                    "Student ID is required.");
             }
 
             id = argv[3];
@@ -90,6 +94,7 @@ int main(int argc, char* argv[]) {
 
             if (!std::getline(std::cin, confirmation) ||
                 confirmation != "yes") {
+                logEvent("INFO", "Deletion cancelled.");
                 std::cout << "Deletion cancelled.\n";
                 return 0;
             }
@@ -100,14 +105,18 @@ int main(int argc, char* argv[]) {
         }
 
         auto connection = connectDatabase();
+        logEvent("INFO", "Database connection successful.");
+
         createStudentTable(connection);
 
         if (command == "add") {
             addStudent(connection, student);
+            logEvent("INFO", "Student added successfully.");
             std::cout << "Student added successfully.\n";
 
         } else if (command == "list") {
             auto students = listStudents(connection);
+            logEvent("INFO", "Students listed successfully.");
 
             if (students.empty()) {
                 std::cout << "No students found.\n";
@@ -123,21 +132,26 @@ int main(int argc, char* argv[]) {
 
         } else if (command == "update") {
             if (!updateStudent(connection, id, fields)) {
+                logEvent("ERROR", "Update failed: student not found.");
                 std::cerr << "Student not found.\n";
                 return 1;
             }
 
+            logEvent("INFO", "Student updated successfully.");
             std::cout << "Student updated successfully.\n";
 
         } else if (command == "delete") {
             if (!deleteStudent(connection, id)) {
+                logEvent("ERROR", "Delete failed: student not found.");
                 std::cerr << "Student not found.\n";
                 return 1;
             }
 
+            logEvent("INFO", "Student deleted successfully.");
             std::cout << "Student deleted successfully.\n";
 
         } else {
+            logEvent("INFO", "Student table is ready.");
             std::cout << "Database connection successful.\n";
             std::cout << "Student table is ready.\n";
             printUsage();
@@ -146,11 +160,20 @@ int main(int argc, char* argv[]) {
         return 0;
 
     } catch (const pqxx::unique_violation&) {
+        logEvent("ERROR", "Duplicate student ID.");
         std::cerr << "Student ID already exists.\n";
+
     } catch (const std::invalid_argument& e) {
+        logEvent("ERROR", "Invalid input or command.");
         std::cerr << e.what() << '\n';
         printUsage();
+
+    } catch (const pqxx::broken_connection&) {
+        logEvent("ERROR", "Database connection failed.");
+        std::cerr << "Database connection failed.\n";
+
     } catch (const std::exception&) {
+        logEvent("ERROR", "Database operation failed.");
         std::cerr << "Database operation failed.\n";
     }
 
