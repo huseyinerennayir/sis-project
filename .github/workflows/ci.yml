@@ -1,0 +1,77 @@
+name: SIS Continuous Integration
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+      - 'feature/**'
+  pull_request:
+    branches:
+      - main
+      - develop
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Check Bash scripts
+        run: |
+          docker run --rm \
+            -v "$PWD:/mnt:ro" \
+            -w /mnt \
+            koalaman/shellcheck:stable \
+            scripts/*.sh tests/*.sh
+
+      - name: Build Docker image
+        run: docker build -t sis-project-app:test .
+
+      - name: Run unit tests
+        run: |
+          docker run --rm \
+            --entrypoint ctest \
+            sis-project-app:test \
+            --test-dir /app/build \
+            --output-on-failure \
+            --no-tests=error \
+            -LE integration
+
+      - name: Prepare test database
+        run: |
+          printf '%s\n' \
+            'POSTGRES_USER=sis_test' \
+            'POSTGRES_PASSWORD=test_only' \
+            'POSTGRES_DB=sis_test' > .env
+
+          ./scripts/db-setup.sh
+          ./scripts/wait-for-db.sh
+
+      - name: Run integration tests
+        run: |
+          docker run --rm \
+            --network sis-network \
+            --env-file .env \
+            --entrypoint ctest \
+            sis-project-app:test \
+            --test-dir /app/build \
+            --output-on-failure \
+            --no-tests=error \
+            -L integration
+
+      - name: Run CLI and logging tests
+        run: ./tests/test_cli.sh sis-project-app:test
+
+      - name: Clean up
+        if: always()
+        run: |
+          if [ -x scripts/stop.sh ]; then
+            ./scripts/stop.sh
+          fi
