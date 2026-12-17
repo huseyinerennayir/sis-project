@@ -2,7 +2,7 @@
 #include <cstdlib>
 #include <string>
 #include <stdexcept>
-
+#include "validation.hpp"
 static std::string getEnv(const char* name) {
     const char* value = std::getenv(name);
 
@@ -55,4 +55,48 @@ void createStudentTable(pqxx::connection& connection) {
     );
 
     transaction.commit();
+}
+void addStudent(pqxx::connection& connection,
+                const Student& student) {
+    validateStudent(student);
+    pqxx::work transaction(connection);
+
+    transaction.exec_params(
+        "INSERT INTO students "
+        "(id, name, surname, department, email) "
+        "VALUES ($1, $2, $3, $4, $5)",
+        student.id,
+        student.name,
+        student.surname,
+        student.department,
+        student.email
+    );
+
+    transaction.commit();
+}
+std::vector<Student> listStudents(
+    pqxx::connection& connection) {
+
+    pqxx::work transaction(connection);
+
+    auto result = transaction.exec(
+        "SELECT id, name, surname, department, email "
+        "FROM students ORDER BY id"
+    );
+
+    std::vector<Student> students;
+
+    for (const auto& row : result) {
+        students.push_back({
+            row["id"].as<std::string>(),
+            row["name"].as<std::string>(),
+            row["surname"].as<std::string>(),
+            row["department"].as<std::string>(),
+            row["email"].as<std::string>()
+        });
+    }
+
+    transaction.commit();
+
+    return students;
 }
